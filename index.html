@@ -101,6 +101,8 @@
   .top-avatar-circle{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.4);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;overflow:hidden;}
   .top-avatar-circle img{width:100%;height:100%;object-fit:cover;}
 
+  /* iPhone: un campo sotto i 16px fa zoomare la pagina quando lo tocchi, che poi resta tagliata a destra */
+  @media (max-width:768px){ input, select, textarea{ font-size:16px !important; } }
   #page-content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);}
 
   /* BOTTOM NAV */
@@ -593,8 +595,8 @@ window._supa     = window.supabase.createClient(window.SUPA_URL, window.SUPA_ANO
 </script>
 <script src="js/auth.js?v=4"></script>
 <script src="js/pubblica.js?v=2"></script>
-<script src="js/shell.js?v=9"></script>
-<script src="js/router.js?v=10"></script>
+<script src="js/shell.js?v=10"></script>
+<script src="js/router.js?v=11"></script>
 <script src="https://app.ristoflow-ai.com/js/nativo.js?v=5"></script>
 <script src="js/app-nativa.js?v=1"></script>
 </body>

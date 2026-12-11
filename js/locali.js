@@ -23,6 +23,8 @@
     righe.forEach(function(x){ if(x.user_id&&m[x.user_id]) x.clienti_profilo=m[x.user_id]; });
   }
 
+  function norm(v){return String(v==null?"":v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();}
+
   function stelleHTML(v,size){
     size=size||14;
     var h="";
@@ -43,10 +45,17 @@
       _userLat=pos.coords.latitude; _userLng=pos.coords.longitude;
     }catch(e){}
 
-    var [{data:sedi},{data:ratings}]=await Promise.all([
-      supa.from("sedi").select("id,nome,indirizzo,citta,latitudine,longitudine,logo_url,cover_url,azienda_id,aziende!inner(visibile_in_rete,id,nome,logo_url,cover_url,tipo_locale,tipo_cucina,tags,fascia_prezzo,descrizione)").eq("attiva",true).eq("visibile_in_book",true).eq("aziende.visibile_in_rete",true).order("nome"),
-      supa.from("recensioni").select("sede_id,voto").eq("visibile",true)
+    var [{data:sedi},{data:ratings},{data:aziendeRete}]=await Promise.all([
+      supa.from("sedi").select("id,nome,indirizzo,citta,latitudine,longitudine,logo_url,cover_url,azienda_id").eq("attiva",true).eq("visibile_in_book",true).order("nome"),
+      supa.from("recensioni").select("sede_id,voto").eq("visibile",true),
+      supa.rpc("ospitalia_aziende_rete")
     ]);
+
+    // Solo i locali su Ospitalia (aziende.visibile_in_rete): i dati pubblici del locale arrivano dalla rpc,
+    // perche' la tabella aziende non e' leggibile da chi non ci lavora
+    var azMap={}; (aziendeRete||[]).forEach(function(a){ azMap[a.id]=a; });
+    sedi=(sedi||[]).filter(function(s){ return azMap[s.azienda_id]; });
+    sedi.forEach(function(s){ s.aziende=azMap[s.azienda_id]; });
 
     // Aggrega rating
     var ratingMap={};
@@ -75,7 +84,7 @@
     topBar.style.cssText="position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--border);padding:10px 14px;";
     topBar.innerHTML='<div style="display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;">'+
       '<span style="font-size:16px;color:var(--text-3)">🔍</span>'+
-      '<input id="locali-search" placeholder="Cerca locale o città..." style="border:none;background:transparent;font-size:14px;font-family:var(--font);outline:none;flex:1;color:var(--text)"/>'+
+      '<input id="locali-search" placeholder="Cerca locale o città..." style="border:none;background:transparent;font-size:16px;min-width:0;font-family:var(--font);outline:none;flex:1;color:var(--text)"/>'+
       '</div>';
     wrap.appendChild(topBar);
 
@@ -96,10 +105,10 @@
 
     // Search live
     document.getElementById("locali-search").addEventListener("input",function(){
-      var q=this.value.toLowerCase().trim();
+      var q=norm(this.value);
       var filtered=q?_sediAll.filter(function(s){
-        return (s.nome||"").toLowerCase().includes(q)||(s.citta||"").toLowerCase().includes(q)||
-               (s.indirizzo||"").toLowerCase().includes(q)||((s.aziende&&s.aziende.nome)||"").toLowerCase().includes(q);
+        return norm(s.nome).includes(q)||norm(s.citta).includes(q)||
+               norm(s.indirizzo).includes(q)||norm(s.aziende&&s.aziende.nome).includes(q);
       }):ordinati;
       renderCards(filtered, document.getElementById("locali-list"));
     });
@@ -143,14 +152,15 @@
         h+='<div style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.65);color:#fff;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700;backdrop-filter:blur(4px)">★ '+s._rating.toFixed(1)+'</div>';
       }
 
-      // Logo piccolo
-      if(az.logo_url){
-        h+='<img src="'+esc(az.logo_url)+'" style="position:absolute;bottom:-18px;left:14px;width:40px;height:40px;border-radius:8px;border:2px solid var(--surface);object-fit:cover;background:#fff"/>';
+      // Logo piccolo: prima quello della sede (Trattoria dell'Aquila ha il suo, l'azienda e' Campo Antico)
+      var logoP=s.logo_url||az.logo_url||"";
+      if(logoP){
+        h+='<img src="'+esc(logoP)+'" style="position:absolute;bottom:-18px;left:14px;width:40px;height:40px;border-radius:8px;border:2px solid var(--surface);object-fit:cover;background:#fff"/>';
       }
       h+='</div>';
 
       // Body card
-      h+='<div style="padding:'+(az.logo_url?"24px 14px 14px":"14px")+'">';
+      h+='<div style="padding:'+(logoP?"24px 14px 14px":"14px")+'">';
       h+='<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:3px">';
       h+='<div style="font-size:15px;font-weight:700;color:var(--text);flex:1">'+esc(s.nome||az.nome||"")+'</div>';
       h+=distLabel;
