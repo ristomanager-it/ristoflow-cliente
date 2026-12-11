@@ -1,4 +1,5 @@
 // js/locali.js — scopri locali + scheda stile Google Business / Facebook
+// Elenco: solo i locali nella rete Ospitalia (aziende.visibile_in_rete, scelta del locale, 11/12/2026)
 (function(){
   var supa = window._supa;
   var _sediAll = [], _userLat = null, _userLng = null;
@@ -43,7 +44,7 @@
     }catch(e){}
 
     var [{data:sedi},{data:ratings}]=await Promise.all([
-      supa.from("sedi").select("id,nome,indirizzo,citta,latitudine,longitudine,logo_url,cover_url,azienda_id,aziende(id,nome,logo_url,cover_url,tipo_locale,tipo_cucina,tags,fascia_prezzo,descrizione)").eq("attiva",true).eq("visibile_in_book",true).order("nome"),
+      supa.from("sedi").select("id,nome,indirizzo,citta,latitudine,longitudine,logo_url,cover_url,azienda_id,aziende!inner(visibile_in_rete,id,nome,logo_url,cover_url,tipo_locale,tipo_cucina,tags,fascia_prezzo,descrizione)").eq("attiva",true).eq("visibile_in_book",true).eq("aziende.visibile_in_rete",true).order("nome"),
       supa.from("recensioni").select("sede_id,voto").eq("visibile",true)
     ]);
 
