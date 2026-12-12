@@ -34,6 +34,13 @@
     N.scansiona().then(function(t){ if(t) apriDaQr(t); });
   };
 
+  // ── Link diretti: un link del social (o il QR di un locale) apre l'app e qui la pagina giusta ──
+  if(N.suLink) N.suLink(function(u){
+    var x = null; try{ x = new URL(u); }catch(e){ return; }
+    if(/(^|\.)(ristoflow-ai\.com|ospitalia\.app)$/.test(x.hostname) && !/^social\./.test(x.hostname) && !/ospitalia\.app$/.test(x.hostname)){ apriDaQr(u); return; }
+    if(x.href !== location.href) location.href = x.href;
+  });
+
   // voce nel menu ☰ (in cima)
   var apri = window.rbApriMenu;
   if(typeof apri === "function"){

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ristoflow.ospitalia",
+      "sha256_cert_fingerprints": [
+        "E9:2C:BE:83:04:10:2D:E8:70:0E:7F:29:89:00:28:E8:31:70:87:23:E2:95:73:5A:0A:9C:DE:64:15:E3:80:04"
+      ]
+    }
+  }
+]

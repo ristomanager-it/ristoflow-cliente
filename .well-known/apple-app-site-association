@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "TEAMID.com.ristoflow.ospitalia"
+        ],
+        "components": [
+          {
+            "/": "*",
+            "comment": "i link del social aprono l'app Ospitalia"
+          }
+        ]
+      }
+    ]
+  }
+}
