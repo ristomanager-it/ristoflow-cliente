@@ -574,6 +574,7 @@
         h+='<div style="font-size:11px;color:var(--text-3)">'+formatOra(r.created_at)+'</div>';
         h+='</div>';
         if(r.testo) h+='<div style="font-size:14px;color:var(--text-2);line-height:1.55">'+esc(r.testo)+'</div>';
+        if(r.id&&r.user_id&&window.ospSegnala&&!(window._ME&&r.user_id===window._ME.id)) h+='<div style="text-align:right;margin-top:4px"><a href="#" onclick="event.preventDefault();ospSegnala(\'recensione\',\''+r.id+'\')" style="font-size:12px;color:var(--text-3)">Segnala</a></div>';
         h+='</div>';
       });
     }

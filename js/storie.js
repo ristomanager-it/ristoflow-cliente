@@ -262,6 +262,7 @@ window.avviaChat=async function(altroId,altroNome){
 };
 
 window.apriChat=async function(convId,altroId,altroNome){
+window._chatAltro={id:altroId,nome:altroNome};
   _chatConvId=convId;_chatAltroNome=altroNome;
   document.getElementById("chat-nome-el").textContent=altroNome||"Chat";
   document.getElementById("chat-messages-el").innerHTML='<div class="page-loader"><div class="spinner"></div></div>';
@@ -303,7 +304,8 @@ window.inviaChatMsg=async function(){
   var inp=document.getElementById("chat-input-el");
   var testo=inp.value.trim();if(!testo)return;
   inp.value="";inp.style.height="auto";
-  await supa.from("messaggi").insert({conversazione_id:_chatConvId,mittente_id:ME.id,testo});
+  var _ins=await supa.from("messaggi").insert({conversazione_id:_chatConvId,mittente_id:ME.id,testo});
+    if(_ins.error){ alert(_ins.error.message||"Messaggio non inviato"); inp.value=testo; return; }
   await supa.from("messaggi_conversazioni").update({ultimo_messaggio:testo,ultimo_messaggio_at:new Date().toISOString()}).eq("id",_chatConvId);
   await _caricaMsg();
 };

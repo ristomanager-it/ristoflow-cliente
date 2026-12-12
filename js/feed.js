@@ -214,6 +214,7 @@
     var items=document.getElementById("cmtitems-"+postId); if(!items) return;
     // Query senza join per evitare 400
     var{data:cc}=await supa.from("social_commenti").select("id,user_id,testo,created_at").eq("post_id",postId).order("created_at",{ascending:true}).limit(30);
+    if(cc&&window.ospBloccato) cc=cc.filter(function(c){return !window.ospBloccato(c.user_id);});
     var cnt=document.getElementById("cmtcount-"+postId);
     if(cnt&&cc) cnt.textContent=cc.length>0?cc.length+" commenti":"";
     if(!cc||cc.length===0){items.innerHTML='<div style="padding:0 14px 8px;font-size:13px;color:var(--text-3)">Nessun commento.</div>';return;}
@@ -231,7 +232,7 @@
       var nome=nomiMap[c.user_id]||"Utente";
       var data=new Date(c.created_at).toLocaleDateString("it-IT",{day:"2-digit",month:"short"});
       h+='<div class="commento-row"><div class="commento-av">'+esc(nome.charAt(0).toUpperCase())+'</div>';
-      h+='<div class="commento-bubble"><div class="commento-nome">'+esc(nome)+'</div><div class="commento-testo">'+esc(c.testo)+'</div><div class="commento-data">'+data+'</div></div></div>';
+      h+='<div class="commento-bubble"><div class="commento-nome">'+esc(nome)+'</div><div class="commento-testo">'+esc(c.testo)+'</div><div class="commento-data">'+data+((window._ME&&c.user_id!==window._ME.id)?' · <a href="#" onclick="event.preventDefault();ospSegnala(\'commento\',\''+c.id+'\')" style="color:var(--text-3)">Segnala</a>':'')+'</div></div></div>';
     });
     items.innerHTML=h;
   }
@@ -243,7 +244,8 @@
     if(!testo) return;
     input.value="";
     var{error}=await supa.from("social_commenti").insert({post_id:postId,user_id:window._ME.id,testo});
-    if(!error) await caricaCommenti(postId);
+    if(error){ alert(error.message||"Commento non pubblicato"); input.value=testo; return; }
+    await caricaCommenti(postId);
   };
 
   // ── RENDER FEED ───────────────────────────────────────────────────────────────
@@ -272,7 +274,8 @@
 
     // Ordina: seguiti prima, poi gli altri (max 20 totali)
     var seguiti=[], altri=[];
-    (allPosts||[]).forEach(function(p){
+    if(window.ospCaricaBloccati) await window.ospCaricaBloccati();
+    (allPosts||[]).filter(function(p){return !(window.ospBloccato&&window.ospBloccato(p.user_id));}).forEach(function(p){
       if(ME&&_seguiti[p.user_id]) seguiti.push(p);
       else altri.push(p);
     });
@@ -284,6 +287,7 @@
     h+='<div class="storie-wrap"><div class="storie-strip">';
     h+='<div class="storia-item" onclick="apriPubblica(\'storia\')"><div class="storia-add-ring"><div class="storia-add-inner">+</div></div><div class="storia-label">La tua</div></div>';
     var{data:storieDB}=await supa.from("v_social_feed").select("id,user_id,nome_completo,avatar_url,media_url,testo,created_at").eq("tipo","storia").eq("visibile",true).gt("scade_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(20);
+    if(storieDB&&window.ospBloccato) storieDB=storieDB.filter(function(s){return !window.ospBloccato(s.user_id);});
     if(storieDB&&storieDB.length>0){
       var gruppi={};
       storieDB.forEach(function(s){if(!gruppi[s.user_id])gruppi[s.user_id]=[];gruppi[s.user_id].push(s);});
@@ -334,6 +338,7 @@
         if(p.tipo_utente==="titolare") h+=' <span class="badge badge-titolare">🏛 Titolare</span>';
         h+='</div></div>';
         if(isMine) h+='<div onclick="apriPostMenu(event,\''+p.id+'\')" style="font-size:20px;color:var(--text-3);cursor:pointer;padding:4px 8px;line-height:1">···</div>';
+        else h+='<div onclick="ospMenuPost(event,\''+p.id+'\',\''+esc(p.user_id||'')+'\',\''+esc(autore).replace(/'/g,"&#39;")+'\',\''+esc(p.tipo_autore||'')+'\')" aria-label="Segnala o blocca" style="font-size:20px;color:var(--text-3);cursor:pointer;padding:4px 8px;line-height:1">···</div>';
         h+='</div>';
 
         // Contenuto
@@ -425,6 +430,7 @@
     if(!isMe){
       var sfBtn=isFollowed?'background:var(--brand);color:#fff;border:none':'background:#fff;color:var(--brand);border:1.5px solid var(--brand)';
       h+='<button id="segui-profilo-btn" onclick="toggleSeguiPost(\''+userId+'\',this)" style="'+sfBtn+';border-radius:999px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer">'+(isFollowed?"✓ Segui":"+ Segui")+'</button>';
+      h+='<button onclick="ospMenuUtente(\''+esc(userId)+'\',\''+esc(nomeProfilo).replace(/'/g,"&#39;")+'\')" aria-label="Segnala o blocca" style="background:none;border:none;font-size:20px;color:var(--text-3);cursor:pointer;padding:4px 6px">···</button>';
     }
     h+='</div>';
     h+='<div style="background:linear-gradient(135deg,var(--brand),var(--brand-mid));padding:28px 20px 20px;text-align:center;color:#fff">';
