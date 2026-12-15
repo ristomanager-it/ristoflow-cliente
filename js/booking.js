@@ -5,6 +5,7 @@
   var _sediAll = [], _userLat = null, _userLng = null;
 
   function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function jsa(v){return String(v==null?"":v).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function formatData(ts){if(!ts)return"";return new Date(ts).toLocaleDateString("it-IT",{day:"2-digit",month:"short",year:"numeric"});}
   function formatOra(ts){if(!ts)return"";return new Date(ts).toLocaleDateString("it-IT",{day:"2-digit",month:"short"});}
 
@@ -181,7 +182,7 @@
 
       // Azioni
       h+='<div style="display:flex;gap:6px">';
-      h+='<button onclick="event.stopPropagation();apriFormPrenotazione(\''+s.id+'\',\''+esc(s.nome||"")+'\',\''+esc(s.azienda_id||"")+'\')" style="flex:2;padding:9px;background:var(--brand);color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer">📅 Prenota</button>';
+      h+='<button onclick="event.stopPropagation();apriFormPrenotazione(\''+s.id+'\',\''+jsa(s.nome||"")+'\',\''+esc(s.azienda_id||"")+'\')" style="flex:2;padding:9px;background:var(--brand);color:#fff;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer">📅 Prenota</button>';
       h+='<button onclick="event.stopPropagation();apriSchedaLocale(\''+s.id+'\')" style="flex:1;padding:9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:7px;font-size:13px;font-weight:500;cursor:pointer">Scheda</button>';
       h+='</div>';
       h+='</div></div>';
@@ -340,7 +341,7 @@
 
     // Azioni principali
     headerH+='<div style="display:flex;gap:7px">';
-    headerH+='<button onclick="apriFormPrenotazione(\''+sedeId+'\',\''+esc(sede.nome||"")+'\',\''+esc(sede.azienda_id||"")+'\')" style="flex:2;padding:11px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">📅 Prenota ora</button>';
+    headerH+='<button onclick="apriFormPrenotazione(\''+sedeId+'\',\''+jsa(sede.nome||"")+'\',\''+esc(sede.azienda_id||"")+'\')" style="flex:2;padding:11px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer">📅 Prenota ora</button>';
     if(az.instagram) headerH+='<a href="https://instagram.com/'+esc(az.instagram.replace("@",""))+'" target="_blank" style="flex:1;padding:11px;background:var(--bg);color:var(--text-2);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:500;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center">📷</a>';
     if(az.sito_web) headerH+='<a href="'+esc(az.sito_web)+'" target="_blank" style="flex:1;padding:11px;background:var(--bg);color:var(--text-2);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:500;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center">🌐</a>';
     headerH+='</div>';
@@ -504,7 +505,7 @@
 
     // Bottone scrivi recensione
     if(d.puoRecensire){
-      h+='<button onclick="apriModalRecensione(\''+d.sedeId+'\',\''+esc(d.sede.nome||"")+'\')" style="width:100%;padding:12px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:14px">✏️ Scrivi la tua recensione</button>';
+      h+='<button onclick="apriModalRecensione(\''+d.sedeId+'\',\''+jsa(d.sede.nome||"")+'\')" style="width:100%;padding:12px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:14px">✏️ Scrivi la tua recensione</button>';
     } else if(window._ME){
       h+='<div style="background:#fef3c7;border-radius:8px;padding:10px 13px;font-size:12px;color:#92400e;margin-bottom:14px">⚠️ Puoi recensire dopo una visita verificata</div>';
     }
@@ -582,7 +583,7 @@
     } else {
       h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px">';
       galleria.forEach(function(url){
-        h+='<div style="aspect-ratio:1;overflow:hidden;cursor:pointer" onclick="apriFullscreen(\''+esc(url)+'\')">';
+        h+='<div style="aspect-ratio:1;overflow:hidden;cursor:pointer" onclick="apriFullscreen(\''+jsa(url)+'\')">';
         h+='<img src="'+esc(url)+'" style="width:100%;height:100%;object-fit:cover;transition:transform .2s" onmouseover="this.style.transform=\'scale(1.05)\'" onmouseout="this.style.transform=\'scale(1)\'"/>';
         h+='</div>';
       });
@@ -610,7 +611,7 @@
         h+='<div style="padding:12px">';
         if(o.descrizione) h+='<div style="font-size:13px;color:var(--text-2);line-height:1.5;margin-bottom:10px">'+esc(o.descrizione)+'</div>';
         if(o.valida_al) h+='<div style="font-size:11px;color:var(--text-3);margin-bottom:10px">Valida fino al '+esc(o.valida_al)+'</div>';
-                h+='<button onclick="apriFormPrenotazione(\''+d.sedeId+'\',\''+esc(d.sede.nome||"")+'\',\''+esc(d.sede.azienda_id||"")+'\'" style="width:100%;padding:10px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">📅 Prenota e usa l\'offerta</button>';
+                h+='<button onclick="apriFormPrenotazione(\''+d.sedeId+'\',\''+jsa(d.sede.nome||"")+'\',\''+esc(d.sede.azienda_id||"")+'\')" style="width:100%;padding:10px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">📅 Prenota e usa l\'offerta</button>';
         h+='</div></div>';
       });
     }

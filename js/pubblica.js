@@ -4,6 +4,7 @@
   var _tipoSel=null, _votoSel=0, _uploadFile=null;
 
   function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function jsa(v){return String(v==null?"":v).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function val(id){var e=document.getElementById(id);return e?e.value.trim():"";}
 
   window.apriPubblica = function(tipoDefault){
@@ -48,7 +49,7 @@
       return;
     }
     box.innerHTML=ok.map(function(s){
-      return '<button class="rb-voce" style="padding:0 4px" onclick="rbRecensisci(\''+esc(s.id)+'\',\''+esc(s.nome).replace(/'/g,"&#39;")+'\')"><span class="mini">'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="">':'')+'</span>'+esc(s.nome)+(s.citta?' · '+esc(s.citta):'')+'</button>';
+      return '<button class="rb-voce" style="padding:0 4px" onclick="rbRecensisci(\''+esc(s.id)+'\',\''+jsa(s.nome)+'\')"><span class="mini">'+(s.logo_url?'<img src="'+esc(s.logo_url)+'" alt="">':'')+'</span>'+esc(s.nome)+(s.citta?' · '+esc(s.citta):'')+'</button>';
     }).join("");
   }
 

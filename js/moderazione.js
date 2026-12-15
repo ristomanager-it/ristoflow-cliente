@@ -3,6 +3,7 @@
   var supa = window._supa;
   var _bloccati = null, _caricati = 0;
   function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+  function jsa(v){return String(v==null?"":v).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function me(){ return window._ME; }
 
   // ── Blocchi ──
@@ -34,14 +35,14 @@
   window.ospMenuPost = function(e, postId, userId, nome, tipoAutore){
     if(e) e.stopPropagation();
     var h = '<div class="post-menu-item" onclick="ospSegnala(\'post\',\''+esc(postId)+'\')">🚩 Segnala il post</div>';
-    if(userId && tipoAutore !== "locale") h += '<div class="post-menu-item danger" onclick="ospBlocca(\''+esc(userId)+'\',\''+esc(nome)+'\')">🚫 Blocca '+esc(nome)+'</div>';
+    if(userId && tipoAutore !== "locale") h += '<div class="post-menu-item danger" onclick="ospBlocca(\''+esc(userId)+'\',\''+jsa(nome)+'\')">🚫 Blocca '+esc(nome)+'</div>';
     foglio(h);
   };
   window.ospMenuUtente = function(userId, nome){
     var b = window.ospBloccato(userId);
     foglio('<div class="post-menu-item" onclick="ospSegnala(\'utente\',\''+esc(userId)+'\')">🚩 Segnala '+esc(nome)+'</div>' +
       (b ? '<div class="post-menu-item" onclick="ospSblocca(\''+esc(userId)+'\')">Sblocca '+esc(nome)+'</div>'
-         : '<div class="post-menu-item danger" onclick="ospBlocca(\''+esc(userId)+'\',\''+esc(nome)+'\')">🚫 Blocca '+esc(nome)+'</div>'));
+         : '<div class="post-menu-item danger" onclick="ospBlocca(\''+esc(userId)+'\',\''+jsa(nome)+'\')">🚫 Blocca '+esc(nome)+'</div>'));
   };
   window.ospMenuChat = function(){
     var a = window._chatAltro; if(!a || !a.id) return;

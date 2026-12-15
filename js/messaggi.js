@@ -3,6 +3,7 @@
   var supa=window._supa;
   var _chatConvId=null,_chatSub=null;
   function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function jsa(v){return String(v==null?"":v).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 
   window.renderMessaggi = async function(c){
     var ME=window._ME;
@@ -24,7 +25,7 @@
         var nome=pr.nome_completo||"Utente";
         var av=pr.avatar_url?'<img src="'+esc(pr.avatar_url)+'"/>':esc(nome.charAt(0).toUpperCase());
         var ora=conv.ultimo_messaggio_at?new Date(conv.ultimo_messaggio_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
-        h+='<div class="msg-conv-item" onclick="apriChat(\''+conv.id+'\',\''+esc(altroId)+'\',\''+esc(nome)+'\')"><div class="msg-conv-av">'+av+'</div><div class="msg-conv-body"><div class="msg-conv-nome">'+esc(nome)+'</div><div class="msg-conv-preview">'+(conv.ultimo_messaggio||"")+'</div></div><div class="msg-conv-time">'+ora+'</div></div>';
+        h+='<div class="msg-conv-item" onclick="apriChat(\''+conv.id+'\',\''+esc(altroId)+'\',\''+jsa(nome)+'\')"><div class="msg-conv-av">'+av+'</div><div class="msg-conv-body"><div class="msg-conv-nome">'+esc(nome)+'</div><div class="msg-conv-preview">'+(conv.ultimo_messaggio||"")+'</div></div><div class="msg-conv-time">'+ora+'</div></div>';
       });
     }
     h+='</div>';
@@ -37,7 +38,7 @@
     var sheet=document.getElementById("post-menu-sheet");
     var overlay=document.getElementById("post-menu-overlay");
     if(utenti&&window.ospBloccato) utenti=utenti.filter(function(u){return !window.ospBloccato(u.user_id);});
-    var items=(utenti||[]).map(function(u){return'<div class="post-menu-item" onclick="avviaChat(\''+esc(u.user_id)+'\',\''+esc(u.nome_completo||"Utente")+'\')">'+esc(u.nome_completo||"Utente")+'</div>';}).join("");
+    var items=(utenti||[]).map(function(u){return'<div class="post-menu-item" onclick="avviaChat(\''+esc(u.user_id)+'\',\''+jsa(u.nome_completo||"Utente")+'\')">'+esc(u.nome_completo||"Utente")+'</div>';}).join("");
     sheet.innerHTML='<div style="width:40px;height:4px;background:#e5e7eb;border-radius:999px;margin:0 auto 12px"></div><div style="font-size:16px;font-weight:800;margin-bottom:12px">Nuova conversazione</div><input placeholder="Cerca utente..." style="width:100%;padding:10px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;margin-bottom:10px;box-sizing:border-box;outline:none;" oninput="this.nextElementSibling.querySelectorAll(\'.post-menu-item\').forEach(function(el){el.style.display=el.textContent.toLowerCase().includes(this.value.toLowerCase())?\'flex\':\'none\';}.bind(this))"/><div style="max-height:50vh;overflow-y:auto;">'+items+'</div><div class="post-menu-item" onclick="chiudiPostMenu()">Annulla</div>';
     overlay.classList.add("open");
   };

@@ -5,6 +5,7 @@
   var filtroAttivo = "tutti";
 
   function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function jsa(v){return String(v==null?"":v).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
   function formatData(ts){if(!ts)return"";return new Date(ts).toLocaleDateString("it-IT",{day:"2-digit",month:"short"});}
   function stelleHTML(v){var s="";for(var i=0;i<5;i++)s+=i<v?"⭐":"☆";return s;}
 
@@ -338,7 +339,7 @@
         if(p.tipo_utente==="titolare") h+=' <span class="badge badge-titolare">🏛 Titolare</span>';
         h+='</div></div>';
         if(isMine) h+='<div onclick="apriPostMenu(event,\''+p.id+'\')" style="font-size:20px;color:var(--text-3);cursor:pointer;padding:4px 8px;line-height:1">···</div>';
-        else h+='<div onclick="ospMenuPost(event,\''+p.id+'\',\''+esc(p.user_id||'')+'\',\''+esc(autore).replace(/'/g,"&#39;")+'\',\''+esc(p.tipo_autore||'')+'\')" aria-label="Segnala o blocca" style="font-size:20px;color:var(--text-3);cursor:pointer;padding:4px 8px;line-height:1">···</div>';
+        else h+='<div onclick="ospMenuPost(event,\''+p.id+'\',\''+esc(p.user_id||'')+'\',\''+jsa(autore)+'\',\''+esc(p.tipo_autore||'')+'\')" aria-label="Segnala o blocca" style="font-size:20px;color:var(--text-3);cursor:pointer;padding:4px 8px;line-height:1">···</div>';
         h+='</div>';
 
         // Contenuto
@@ -430,7 +431,7 @@
     if(!isMe){
       var sfBtn=isFollowed?'background:var(--brand);color:#fff;border:none':'background:#fff;color:var(--brand);border:1.5px solid var(--brand)';
       h+='<button id="segui-profilo-btn" onclick="toggleSeguiPost(\''+userId+'\',this)" style="'+sfBtn+';border-radius:999px;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer">'+(isFollowed?"✓ Segui":"+ Segui")+'</button>';
-      h+='<button onclick="ospMenuUtente(\''+esc(userId)+'\',\''+esc(nomeProfilo).replace(/'/g,"&#39;")+'\')" aria-label="Segnala o blocca" style="background:none;border:none;font-size:20px;color:var(--text-3);cursor:pointer;padding:4px 6px">···</button>';
+      h+='<button onclick="ospMenuUtente(\''+esc(userId)+'\',\''+jsa(nomeProfilo)+'\')" aria-label="Segnala o blocca" style="background:none;border:none;font-size:20px;color:var(--text-3);cursor:pointer;padding:4px 6px">···</button>';
     }
     h+='</div>';
     h+='<div style="background:linear-gradient(135deg,var(--brand),var(--brand-mid));padding:28px 20px 20px;text-align:center;color:#fff">';
