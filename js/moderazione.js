@@ -107,12 +107,31 @@
       if(dr && !document.getElementById("osp-regole-voce")){
         var invita = Array.prototype.find.call(dr.querySelectorAll(".rb-voce"), function(b){ return /Invita un amico/.test(b.textContent); });
         var html = '<button class="rb-voce" id="osp-regole-voce" onclick="location.href=\'regole.html\'">Regole della community</button>' +
-          (me() ? '<button class="rb-voce" onclick="ospUtentiBloccati()">Utenti bloccati</button>' : '');
+          (me() ? '<button class="rb-voce" onclick="ospUtentiBloccati()">Utenti bloccati</button>' +
+                  '<button class="rb-voce" style="color:#b42318" onclick="rbChiudiMenu&&rbChiudiMenu();ospEliminaAccount()">Elimina account</button>' : '');
         if(invita) invita.insertAdjacentHTML("afterend", html);
       }
       return p;
     };
   }
+
+  // ── Elimina account (Apple 5.1.1 v): profilo, post, commenti, recensioni, messaggi e follower ──
+  window.ospEliminaAccount = async function(){
+    if(!me()) return;
+    if(!confirm("Vuoi eliminare il tuo account Ospitalia?\n\nCancelliamo profilo, post, foto, commenti, recensioni, messaggi e tessere. Non si può annullare.")) return;
+    try{
+      var r = await supa.functions.invoke("elimina-account", { body: {} });
+      var j = r.data || {};
+      if(r.error || !j.ok){
+        var msg = j.errore;
+        try{ if(!msg && r.error && r.error.context) msg = (await r.error.context.json()).errore; }catch(e){}
+        alert(msg || "Non riesco a eliminare ora. Riprova o scrivi a supporto@ristoflow-ai.com"); return;
+      }
+    }catch(e){ alert("Connessione assente. Riprova tra poco."); return; }
+    try{ await supa.auth.signOut(); }catch(e){}
+    alert("Fatto: il tuo account è stato eliminato.");
+    location.href = location.pathname + location.search;
+  };
 
   // ── Regole: accettate una volta, prima di pubblicare ──
   async function controllaRegole(){

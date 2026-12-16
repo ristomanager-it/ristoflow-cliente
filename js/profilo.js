@@ -50,7 +50,8 @@
     h+='<div class="menu-row"><div class="menu-row-icon">💬</div><div class="menu-row-text">Contattaci su WhatsApp</div><div class="menu-row-arrow">›</div></div>';
     h+='<div class="menu-row"><div class="menu-row-icon">🔒</div><div class="menu-row-text">Privacy e dati</div><div class="menu-row-arrow">›</div></div>';
     h+='</div>';
-    h+='<button class="logout-btn" onclick="doLogout()">Esci dall\'account</button></div>';
+    h+='<button class="logout-btn" onclick="doLogout()">Esci dall\'account</button>';
+    h+='<button class="logout-btn" style="background:none;color:#b42318;border:none;margin-top:6px" onclick="window.ospEliminaAccount&&ospEliminaAccount()">Elimina account</button></div>';
     c.innerHTML=h;
   };
 
